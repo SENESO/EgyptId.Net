@@ -19,13 +19,13 @@ namespace EgyptId.Tests
         [TestCase("", "")]
         public void Normalize_UnifiesVariants(string input, string expected)
         {
-            Assert.AreEqual(expected, ArabicText.Normalize(input));
+            Assert.That(ArabicText.Normalize(input), Is.EqualTo(expected));
         }
 
         [Test]
         public void Normalize_Null_ReturnsNull()
         {
-            Assert.IsNull(ArabicText.Normalize(null));
+            Assert.That(ArabicText.Normalize(null), Is.Null);
         }
 
         [TestCase("أحمد", "احمد", true)]
@@ -35,15 +35,15 @@ namespace EgyptId.Tests
         [TestCase("أحمد", "أحمد علي", false)]
         public void EqualsNormalized_ComparesCorrectly(string a, string b, bool expected)
         {
-            Assert.AreEqual(expected, ArabicText.EqualsNormalized(a, b));
+            Assert.That(ArabicText.EqualsNormalized(a, b), Is.EqualTo(expected));
         }
 
         [Test]
         public void EqualsNormalized_NullHandling()
         {
-            Assert.IsTrue(ArabicText.EqualsNormalized(null, null));
-            Assert.IsFalse(ArabicText.EqualsNormalized(null, "أحمد"));
-            Assert.IsFalse(ArabicText.EqualsNormalized("أحمد", null));
+            Assert.That(ArabicText.EqualsNormalized(null, null), Is.True);
+            Assert.That(ArabicText.EqualsNormalized(null, "أحمد"), Is.False);
+            Assert.That(ArabicText.EqualsNormalized("أحمد", null), Is.False);
         }
 
         [TestCase("أهلاً وسهلاً بك", "اهلا", true)]
@@ -51,7 +51,7 @@ namespace EgyptId.Tests
         [TestCase("جمهورية مصر العربية", "السعودية", false)]
         public void ContainsNormalized_SearchesCorrectly(string text, string term, bool expected)
         {
-            Assert.AreEqual(expected, ArabicText.ContainsNormalized(text, term));
+            Assert.That(ArabicText.ContainsNormalized(text, term), Is.EqualTo(expected));
         }
     }
 }

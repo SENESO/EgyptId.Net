@@ -19,7 +19,7 @@ namespace EgyptId.Tests
         [TestCase("0131234567", "+20131234567")]   // Benha landline (area 013)
         public void Normalize_AcceptsAllForms(string input, string expected)
         {
-            Assert.AreEqual(expected, EgyptianPhone.Normalize(input));
+            Assert.That(EgyptianPhone.Normalize(input), Is.EqualTo(expected));
         }
 
         [TestCase(null)]
@@ -32,7 +32,7 @@ namespace EgyptId.Tests
         [TestCase("01A12345678")]     // bad character
         public void Normalize_RejectsGarbage(string input)
         {
-            Assert.IsNull(EgyptianPhone.Normalize(input));
+            Assert.That(EgyptianPhone.Normalize(input), Is.Null);
         }
 
         [TestCase("01012345678")]
@@ -43,7 +43,7 @@ namespace EgyptId.Tests
         [TestCase("00201212345678")]
         public void IsValidMobile_AcceptsAllCarriers(string input)
         {
-            Assert.IsTrue(EgyptianPhone.IsValidMobile(input), input);
+            Assert.That(EgyptianPhone.IsValidMobile(input), Is.True, input);
         }
 
         [TestCase("01912345678")] // unknown prefix
@@ -52,7 +52,7 @@ namespace EgyptId.Tests
         [TestCase(null)]
         public void IsValidMobile_RejectsOthers(string input)
         {
-            Assert.IsFalse(EgyptianPhone.IsValidMobile(input));
+            Assert.That(EgyptianPhone.IsValidMobile(input), Is.False);
         }
 
         [TestCase("01012345678", PhoneCarrier.Vodafone)]
@@ -62,7 +62,7 @@ namespace EgyptId.Tests
         [TestCase("+201512345678", PhoneCarrier.WE)]
         public void GetCarrier_DetectsAll(string input, PhoneCarrier expected)
         {
-            Assert.AreEqual(expected, EgyptianPhone.GetCarrier(input));
+            Assert.That(EgyptianPhone.GetCarrier(input), Is.EqualTo(expected));
         }
 
         [TestCase("01912345678")]
@@ -70,16 +70,16 @@ namespace EgyptId.Tests
         [TestCase(null)]
         public void GetCarrier_ReturnsNullForNonMobile(string input)
         {
-            Assert.IsNull(EgyptianPhone.GetCarrier(input));
+            Assert.That(EgyptianPhone.GetCarrier(input), Is.Null);
         }
 
         [Test]
         public void GetCarrierName_ReturnsDisplayNames()
         {
-            Assert.AreEqual("Vodafone", EgyptianPhone.GetCarrierName(PhoneCarrier.Vodafone));
-            Assert.AreEqual("Etisalat e&", EgyptianPhone.GetCarrierName(PhoneCarrier.Etisalat));
-            Assert.AreEqual("Orange", EgyptianPhone.GetCarrierName(PhoneCarrier.Orange));
-            Assert.AreEqual("WE", EgyptianPhone.GetCarrierName(PhoneCarrier.WE));
+            Assert.That(EgyptianPhone.GetCarrierName(PhoneCarrier.Vodafone), Is.EqualTo("Vodafone"));
+            Assert.That(EgyptianPhone.GetCarrierName(PhoneCarrier.Etisalat), Is.EqualTo("Etisalat e&"));
+            Assert.That(EgyptianPhone.GetCarrierName(PhoneCarrier.Orange), Is.EqualTo("Orange"));
+            Assert.That(EgyptianPhone.GetCarrierName(PhoneCarrier.WE), Is.EqualTo("WE"));
         }
 
         [TestCase("0227950000")]   // Cairo
@@ -89,7 +89,7 @@ namespace EgyptId.Tests
         [TestCase("0131234567")]   // Benha (area 013 — starts with '1', still a landline)
         public void IsValidLandline_AcceptsKnownAreas(string input)
         {
-            Assert.IsTrue(EgyptianPhone.IsValidLandline(input), input);
+            Assert.That(EgyptianPhone.IsValidLandline(input), Is.True, input);
         }
 
         [TestCase("01012345678")] // mobile
@@ -97,7 +97,7 @@ namespace EgyptId.Tests
         [TestCase(null)]
         public void IsValidLandline_RejectsOthers(string input)
         {
-            Assert.IsFalse(EgyptianPhone.IsValidLandline(input));
+            Assert.That(EgyptianPhone.IsValidLandline(input), Is.False);
         }
 
         [TestCase("0227950000", "Cairo / Giza")]
@@ -109,16 +109,16 @@ namespace EgyptId.Tests
         [TestCase("+20131234567", "Benha")]
         public void GetAreaName_ReturnsEnglishName(string input, string expected)
         {
-            Assert.AreEqual(expected, EgyptianPhone.GetAreaName(input));
+            Assert.That(EgyptianPhone.GetAreaName(input), Is.EqualTo(expected));
         }
 
         [Test]
         public void GetAreaName_Arabic_ReturnsArabicName()
         {
-            Assert.AreEqual("القاهرة / الجيزة", EgyptianPhone.GetAreaName("0227950000", english: false));
-            Assert.AreEqual("الإسكندرية", EgyptianPhone.GetAreaName("034870000", english: false));
-            Assert.AreEqual("أسيوط", EgyptianPhone.GetAreaName("0881234567", english: false));
-            Assert.AreEqual("بنها", EgyptianPhone.GetAreaName("0131234567", english: false));
+            Assert.That(EgyptianPhone.GetAreaName("0227950000", english: false), Is.EqualTo("القاهرة / الجيزة"));
+            Assert.That(EgyptianPhone.GetAreaName("034870000", english: false), Is.EqualTo("الإسكندرية"));
+            Assert.That(EgyptianPhone.GetAreaName("0881234567", english: false), Is.EqualTo("أسيوط"));
+            Assert.That(EgyptianPhone.GetAreaName("0131234567", english: false), Is.EqualTo("بنها"));
         }
 
         [TestCase("01012345678")] // mobile has no area
@@ -126,18 +126,18 @@ namespace EgyptId.Tests
         [TestCase(null)]
         public void GetAreaName_ReturnsNullWhenUnknown(string input)
         {
-            Assert.IsNull(EgyptianPhone.GetAreaName(input));
+            Assert.That(EgyptianPhone.GetAreaName(input), Is.Null);
         }
 
         [Test]
         public void GetPhoneType_ClassifiesCorrectly()
         {
-            Assert.AreEqual(PhoneType.Mobile, EgyptianPhone.GetPhoneType("01012345678"));
-            Assert.AreEqual(PhoneType.Mobile, EgyptianPhone.GetPhoneType("+201512345678"));
-            Assert.AreEqual(PhoneType.Landline, EgyptianPhone.GetPhoneType("0227950000"));
-            Assert.AreEqual(PhoneType.Landline, EgyptianPhone.GetPhoneType("0131234567")); // Benha
-            Assert.AreEqual(PhoneType.Unknown, EgyptianPhone.GetPhoneType("0991234567"));
-            Assert.AreEqual(PhoneType.Unknown, EgyptianPhone.GetPhoneType("hello"));
+            Assert.That(EgyptianPhone.GetPhoneType("01012345678"), Is.EqualTo(PhoneType.Mobile));
+            Assert.That(EgyptianPhone.GetPhoneType("+201512345678"), Is.EqualTo(PhoneType.Mobile));
+            Assert.That(EgyptianPhone.GetPhoneType("0227950000"), Is.EqualTo(PhoneType.Landline));
+            Assert.That(EgyptianPhone.GetPhoneType("0131234567"), Is.EqualTo(PhoneType.Landline)); // Benha
+            Assert.That(EgyptianPhone.GetPhoneType("0991234567"), Is.EqualTo(PhoneType.Unknown));
+            Assert.That(EgyptianPhone.GetPhoneType("hello"), Is.EqualTo(PhoneType.Unknown));
         }
 
         [TestCase("+201012345678", "01012345678")]
@@ -147,7 +147,7 @@ namespace EgyptId.Tests
         [TestCase("0131234567", "0131234567")] // Benha
         public void FormatLocal_ReturnsTrunkForm(string input, string expected)
         {
-            Assert.AreEqual(expected, EgyptianPhone.FormatLocal(input));
+            Assert.That(EgyptianPhone.FormatLocal(input), Is.EqualTo(expected));
         }
 
         [TestCase(null)]
@@ -156,7 +156,7 @@ namespace EgyptId.Tests
         [TestCase("0991234567")] // unknown area
         public void FormatLocal_ReturnsNullWhenUnknown(string input)
         {
-            Assert.IsNull(EgyptianPhone.FormatLocal(input));
+            Assert.That(EgyptianPhone.FormatLocal(input), Is.Null);
         }
     }
 }

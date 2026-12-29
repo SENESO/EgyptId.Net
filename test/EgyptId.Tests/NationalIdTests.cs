@@ -17,15 +17,15 @@ namespace EgyptId.Tests
         {
             var info = NationalId.TryParse(ValidMale);
 
-            Assert.IsTrue(info.IsValid, info.InvalidReason);
-            Assert.AreEqual(ValidMale, info.Number);
-            Assert.AreEqual(new DateTime(1995, 8, 15), info.BirthDate);
-            Assert.AreEqual(Gender.Male, info.Gender);
-            Assert.AreEqual("01", info.GovernorateCode);
-            Assert.AreEqual("Cairo", info.GovernorateNameEn);
-            Assert.AreEqual("القاهرة", info.GovernorateNameAr);
-            Assert.AreEqual('0', info.CheckDigit);
-            Assert.IsNull(info.InvalidReason);
+            Assert.That(info.IsValid, Is.True, info.InvalidReason);
+            Assert.That(info.Number, Is.EqualTo(ValidMale));
+            Assert.That(info.BirthDate, Is.EqualTo(new DateTime(1995, 8, 15)));
+            Assert.That(info.Gender, Is.EqualTo(Gender.Male));
+            Assert.That(info.GovernorateCode, Is.EqualTo("01"));
+            Assert.That(info.GovernorateNameEn, Is.EqualTo("Cairo"));
+            Assert.That(info.GovernorateNameAr, Is.EqualTo("القاهرة"));
+            Assert.That(info.CheckDigit, Is.EqualTo('0'));
+            Assert.That(info.InvalidReason, Is.Null);
         }
 
         [Test]
@@ -33,11 +33,11 @@ namespace EgyptId.Tests
         {
             var info = NationalId.TryParse(ValidFemale);
 
-            Assert.IsTrue(info.IsValid, info.InvalidReason);
-            Assert.AreEqual(new DateTime(2004, 2, 29), info.BirthDate);
-            Assert.AreEqual(Gender.Female, info.Gender);
-            Assert.AreEqual("02", info.GovernorateCode);
-            Assert.AreEqual("الإسكندرية", info.GovernorateNameAr);
+            Assert.That(info.IsValid, Is.True, info.InvalidReason);
+            Assert.That(info.BirthDate, Is.EqualTo(new DateTime(2004, 2, 29)));
+            Assert.That(info.Gender, Is.EqualTo(Gender.Female));
+            Assert.That(info.GovernorateCode, Is.EqualTo("02"));
+            Assert.That(info.GovernorateNameAr, Is.EqualTo("الإسكندرية"));
         }
 
         [Test]
@@ -46,10 +46,10 @@ namespace EgyptId.Tests
             // 2|90|01|01|88|0001|5
             var info = NationalId.TryParse("29001018800015");
 
-            Assert.IsTrue(info.IsValid, info.InvalidReason);
-            Assert.AreEqual("88", info.GovernorateCode);
-            Assert.AreEqual("Born abroad", info.GovernorateNameEn);
-            Assert.AreEqual("خارج الجمهورية", info.GovernorateNameAr);
+            Assert.That(info.IsValid, Is.True, info.InvalidReason);
+            Assert.That(info.GovernorateCode, Is.EqualTo("88"));
+            Assert.That(info.GovernorateNameEn, Is.EqualTo("Born abroad"));
+            Assert.That(info.GovernorateNameAr, Is.EqualTo("خارج الجمهورية"));
         }
 
         [Test]
@@ -60,9 +60,9 @@ namespace EgyptId.Tests
                 // 2|85|06|10|<gov>|0001|0
                 var number = "2850610" + gov.Code + "00010";
                 var info = NationalId.TryParse(number);
-                Assert.IsTrue(info.IsValid, "Governorate " + gov.Code + ": " + info.InvalidReason);
-                Assert.AreEqual(gov.NameEn, info.GovernorateNameEn);
-                Assert.AreEqual(gov.NameAr, info.GovernorateNameAr);
+                Assert.That(info.IsValid, Is.True, "Governorate " + gov.Code + ": " + info.InvalidReason);
+                Assert.That(info.GovernorateNameEn, Is.EqualTo(gov.NameEn));
+                Assert.That(info.GovernorateNameAr, Is.EqualTo(gov.NameAr));
             }
         }
 
@@ -72,8 +72,8 @@ namespace EgyptId.Tests
         public void TryParse_NullOrEmpty_IsInvalid(string number)
         {
             var info = NationalId.TryParse(number);
-            Assert.IsFalse(info.IsValid);
-            Assert.IsNotNull(info.InvalidReason);
+            Assert.That(info.IsValid, Is.False);
+            Assert.That(info.InvalidReason, Is.Not.Null);
         }
 
         [TestCase("2950815010001")]   // 13 digits
@@ -81,14 +81,14 @@ namespace EgyptId.Tests
         [TestCase("2950815010001A")]  // non-digit
         public void TryParse_WrongShape_IsInvalid(string number)
         {
-            Assert.IsFalse(NationalId.TryParse(number).IsValid);
+            Assert.That(NationalId.TryParse(number).IsValid, Is.False);
         }
 
         [Test]
         public void TryParse_BadCentury_IsInvalid()
         {
             // starts with 1
-            Assert.IsFalse(NationalId.TryParse("19508150100010").IsValid);
+            Assert.That(NationalId.TryParse("19508150100010").IsValid, Is.False);
         }
 
         [TestCase("29513010100010")] // month 13
@@ -98,8 +98,8 @@ namespace EgyptId.Tests
         public void TryParse_ImpossibleDate_IsInvalid(string number)
         {
             var info = NationalId.TryParse(number);
-            Assert.IsFalse(info.IsValid, number);
-            StringAssert.Contains("date", info.InvalidReason.ToLower());
+            Assert.That(info.IsValid, Is.False, number);
+            Assert.That(info.InvalidReason.ToLower(), Does.Contain("date"));
         }
 
         [Test]
@@ -112,24 +112,24 @@ namespace EgyptId.Tests
                 + future.Month.ToString("D2")
                 + future.Day.ToString("D2")
                 + "0100010";
-            Assert.IsFalse(NationalId.TryParse(number).IsValid);
+            Assert.That(NationalId.TryParse(number).IsValid, Is.False);
         }
 
         [Test]
         public void TryParse_UnknownGovernorate_IsInvalid()
         {
             var info = NationalId.TryParse("29508159900010");
-            Assert.IsFalse(info.IsValid);
-            StringAssert.Contains("99", info.InvalidReason);
+            Assert.That(info.IsValid, Is.False);
+            Assert.That(info.InvalidReason, Does.Contain("99"));
         }
 
         [Test]
         public void TryParse_ArabicIndicDigits_AreAccepted()
         {
             var info = NationalId.TryParse("٢٩٥٠٨١٥٠١٠٠٠١٠");
-            Assert.IsTrue(info.IsValid, info.InvalidReason);
-            Assert.AreEqual(ValidMale, info.Number);
-            Assert.AreEqual(Gender.Male, info.Gender);
+            Assert.That(info.IsValid, Is.True, info.InvalidReason);
+            Assert.That(info.Number, Is.EqualTo(ValidMale));
+            Assert.That(info.Gender, Is.EqualTo(Gender.Male));
         }
 
         [Test]
@@ -140,34 +140,34 @@ namespace EgyptId.Tests
             {
                 var number = ValidMale.Substring(0, 13) + d;
                 var info = NationalId.TryParse(number);
-                Assert.IsTrue(info.IsValid, "digit " + d + ": " + info.InvalidReason);
-                Assert.AreEqual(d, info.CheckDigit);
+                Assert.That(info.IsValid, Is.True, "digit " + d + ": " + info.InvalidReason);
+                Assert.That(info.CheckDigit, Is.EqualTo(d));
             }
         }
 
         [Test]
         public void IsValidNationalId_MatchesTryParse()
         {
-            Assert.IsTrue(NationalId.IsValidNationalId(ValidMale));
-            Assert.IsTrue(NationalId.IsValidNationalId(ValidFemale));
-            Assert.IsFalse(NationalId.IsValidNationalId("123"));
-            Assert.IsFalse(NationalId.IsValidNationalId(null));
+            Assert.That(NationalId.IsValidNationalId(ValidMale), Is.True);
+            Assert.That(NationalId.IsValidNationalId(ValidFemale), Is.True);
+            Assert.That(NationalId.IsValidNationalId("123"), Is.False);
+            Assert.That(NationalId.IsValidNationalId(null), Is.False);
         }
 
         [Test]
         public void GetAge_ComputesFullYears()
         {
             var info = NationalId.TryParse(ValidMale); // 1995-08-15
-            Assert.AreEqual(31, info.GetAge(new DateTime(2026, 8, 15)));
-            Assert.AreEqual(30, info.GetAge(new DateTime(2026, 1, 1)));
-            Assert.AreEqual(31, info.GetAge(new DateTime(2026, 8, 16)));
+            Assert.That(info.GetAge(new DateTime(2026, 8, 15)), Is.EqualTo(31));
+            Assert.That(info.GetAge(new DateTime(2026, 1, 1)), Is.EqualTo(30));
+            Assert.That(info.GetAge(new DateTime(2026, 8, 16)), Is.EqualTo(31));
         }
 
         [Test]
         public void GetAge_InvalidId_Throws()
         {
             var info = NationalId.TryParse("123");
-            Assert.Throws<InvalidOperationException>(() => info.GetAge());
+            Assert.Throws<InvalidOperationException>((Action)(() => info.GetAge()));
         }
     }
 }
